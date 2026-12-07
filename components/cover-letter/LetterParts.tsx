@@ -3,7 +3,7 @@
 // Shared pieces of the cover letter template, used by the generator
 // (/dashboard/cover-letter) and the saved-letter page (/dashboard/cover-letter/[id]):
 //
-//   1. Header      — sender contact info, date, employer info
+//   1. Header      — name, phone and email (one per line), then the date
 //   2. Salutation  — "Dear {name}," or "Dear Hiring Manager,"
 //   3–4. Opening and body paragraphs (written by the model)
 //   5. Closing paragraph + "Sincerely," and the typed name
@@ -12,7 +12,7 @@
 // buildLetterText produces the same letter as plain text for Copy.
 
 import type { CSSProperties } from 'react'
-import type { PersonalInfo, CoverLetterRecipient } from '@/types'
+import type { PersonalInfo } from '@/types'
 
 // ── Page style ────────────────────────────────────────────────────────────────
 // Plain business-letter look, like a Word / Google Docs export: one font, one
@@ -28,7 +28,7 @@ export const LETTER_PAGE_STYLE: CSSProperties = {
   fontFamily: 'Arimo, Arial, Helvetica, sans-serif',
   fontSize: '11pt',
   fontWeight: 400,
-  lineHeight: 1.15,
+  lineHeight: 1.3,   // Google Docs "single" spacing for Arial 11pt
   color: '#000000',
   background: '#FFFFFF',
   padding: `${LETTER_MARGIN}px`,
@@ -38,7 +38,7 @@ export const LETTER_PAGE_STYLE: CSSProperties = {
 }
 
 /** One blank line between blocks, as in a typed letter. */
-export const LETTER_BLOCK_GAP = '1.15em'
+export const LETTER_BLOCK_GAP = '1.3em'
 
 // ── Sender / recipient ────────────────────────────────────────────────────────
 
@@ -46,8 +46,6 @@ export interface LetterSender {
   name: string
   phone: string
   email: string
-  /** LinkedIn URL, or a portfolio / personal site when there is no LinkedIn */
-  link: string
 }
 
 export function senderFromProfile(personal: PersonalInfo | undefined): LetterSender {
@@ -55,7 +53,6 @@ export function senderFromProfile(personal: PersonalInfo | undefined): LetterSen
     name: personal?.name ?? '',
     phone: personal?.phone ?? '',
     email: personal?.email ?? '',
-    link: personal?.linkedin_url || personal?.website || personal?.github || '',
   }
 }
 
@@ -72,11 +69,6 @@ export function formatPhone(raw: string): string {
   return `1-${national.slice(0, 3)}-${national.slice(3, 6)}-${national.slice(6)}`
 }
 
-/** "https://www.linkedin.com/in/jane/" → "linkedin.com/in/jane" */
-function displayLink(url: string): string {
-  return url.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '')
-}
-
 export function letterDate(date: Date = new Date()): string {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }
@@ -86,43 +78,32 @@ export function salutationFor(recipientName: string | undefined): string {
   return name ? `Dear ${name},` : 'Dear Hiring Manager,'
 }
 
-/** Name, phone, email, link — one per line, empty ones skipped. */
+/** Name, phone, email — one per line, empty ones skipped. */
 function senderLines(sender: LetterSender, placeholderName: string): string[] {
-  return [
-    sender.name.trim() || placeholderName,
-    formatPhone(sender.phone),
-    sender.email.trim(),
-    sender.link ? displayLink(sender.link) : '',
-  ].filter(Boolean)
-}
-
-function recipientLines(company: string, recipient: CoverLetterRecipient | undefined): string[] {
-  return [recipient?.name, recipient?.title, company, recipient?.location]
-    .map((s) => s?.trim() ?? '')
-    .filter(Boolean)
+  return [sender.name.trim() || placeholderName, formatPhone(sender.phone), sender.email.trim()].filter(Boolean)
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
 
 interface LetterHeaderProps {
   sender: LetterSender
-  company: string
-  recipient?: CoverLetterRecipient
+  /** Hiring manager's name for the salutation; empty → "Dear Hiring Manager," */
+  recipientName?: string
   placeholderName: string
 }
 
-export function LetterHeader({ sender, company, recipient, placeholderName }: LetterHeaderProps) {
+export function LetterHeader({ sender, recipientName, placeholderName }: LetterHeaderProps) {
   const block: CSSProperties = { margin: `0 0 ${LETTER_BLOCK_GAP} 0` }
-  const lines = (items: string[]) => items.map((line, i) => <p key={i} style={{ margin: 0 }}>{line}</p>)
   return (
     <>
-      {/* 1. Header — contact info, date, employer info */}
-      <div style={block}>{lines(senderLines(sender, placeholderName))}</div>
+      {/* 1. Header — contact info, then the date */}
+      <div style={block}>
+        {senderLines(sender, placeholderName).map((line, i) => <p key={i} style={{ margin: 0 }}>{line}</p>)}
+      </div>
       <p style={block}>{letterDate()}</p>
-      <div style={block}>{lines(recipientLines(company, recipient))}</div>
 
       {/* 2. Salutation */}
-      <p style={block}>{salutationFor(recipient?.name)}</p>
+      <p style={block}>{salutationFor(recipientName)}</p>
     </>
   )
 }
@@ -132,18 +113,16 @@ export function LetterHeader({ sender, company, recipient, placeholderName }: Le
 /** The whole letter as plain text, in template order, for Copy. */
 export function buildLetterText(args: {
   sender: LetterSender
-  company: string
-  recipient?: CoverLetterRecipient
+  recipientName?: string
   paragraphs: string[]
   signerName?: string
 }): string {
-  const { sender, company, recipient, paragraphs } = args
+  const { sender, recipientName, paragraphs } = args
   const signer = (args.signerName ?? sender.name).trim()
   const blocks = [
     senderLines(sender, '').join('\n'),
     letterDate(),
-    recipientLines(company, recipient).join('\n'),
-    salutationFor(recipient?.name),
+    salutationFor(recipientName),
     ...paragraphs.map((p) => p.trim()).filter(Boolean),
     ['Sincerely,', signer].filter(Boolean).join('\n'),
   ]

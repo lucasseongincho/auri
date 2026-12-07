@@ -84,7 +84,7 @@ function EditableParagraph({
       ) : (
         <div
           key="view"
-          style={{ ...base, padding: '0', cursor: 'pointer', border: '1.5px solid transparent' }}
+          style={{ ...base, padding: '0', cursor: 'pointer', border: 'none' }}
         >
           {text}
         </div>
@@ -96,7 +96,6 @@ function EditableParagraph({
 // ── Shared letter header/footer layout ────────────────────────────────────────
 
 interface LetterShellProps {
-  company: string
   recipient?: CoverLetterRecipient
   sender: LetterSender
   children: React.ReactNode
@@ -104,11 +103,11 @@ interface LetterShellProps {
   onSignerNameChange?: (val: string) => void
 }
 
-function LetterShell({ company, recipient, sender, children, signerName, onSignerNameChange }: LetterShellProps) {
+function LetterShell({ recipient, sender, children, signerName, onSignerNameChange }: LetterShellProps) {
   const { t } = useLocale()
   return (
     <div style={LETTER_PAGE_STYLE}>
-      <LetterHeader sender={sender} company={company} recipient={recipient} placeholderName={t("Your Name")} />
+      <LetterHeader sender={sender} recipientName={recipient?.name} placeholderName={t("Your Name")} />
       {children}
       <p style={{ margin: 0 }}>Sincerely,</p>
       {onSignerNameChange ? (
@@ -668,7 +667,6 @@ export default function CoverLetterDetailPage() {
                 <div ref={letterDocRef}>
                   {isEditMode ? (
                     <LetterDocEditable
-                      company={letter.company}
                       recipient={letter.recipient}
                       sender={sender}
                       signerName={editedSignerName}
@@ -684,7 +682,6 @@ export default function CoverLetterDetailPage() {
                     />
                   ) : (
                     <LetterDocReadOnly
-                      company={letter.company}
                       recipient={letter.recipient}
                       sender={sender}
                       signerName={letter.signerName}

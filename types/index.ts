@@ -346,11 +346,9 @@ export interface SavedInterviewPrep {
 }
 
 // Saved cover letter: users/{uid}/cover-letters/{id}
-/** Employer info shown in the cover letter header (all optional besides the company). */
+/** Who the cover letter is addressed to (drives the "Dear …," salutation). */
 export interface CoverLetterRecipient {
   name?: string      // hiring manager's name
-  title?: string     // hiring manager's title
-  location?: string  // company city and state, or full address
 }
 
 export interface SavedCoverLetter {

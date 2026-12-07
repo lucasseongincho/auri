@@ -258,7 +258,7 @@ function EditableParagraph({
         // and renders {text}, which is always the latest typed value.
         <div
           key="view"
-          style={{ ...base, padding: '0', cursor: 'pointer', border: '1.5px solid transparent' }}
+          style={{ ...base, padding: '0', cursor: 'pointer', border: 'none' }}
         >
           {text}
         </div>
@@ -296,7 +296,7 @@ function LetterDocument({
       style={LETTER_PAGE_STYLE}
     >
       {/* Header, date, employer info, salutation */}
-      <LetterHeader sender={sender} company={company} recipient={recipient} placeholderName={t("Your Name")} />
+      <LetterHeader sender={sender} recipientName={recipient.name} placeholderName={t("Your Name")} />
 
       {/* Body paragraphs — Easy Tune */}
       {paragraphs.map((text, i) => (
@@ -368,18 +368,14 @@ function CoverLetterContent() {
     profile && profile.experience.length > 0 ? buildExperienceSummary(profile, profile?.target?.position) : ''
   )
   const [hiringManagerName, setHiringManagerName] = useState('')
-  const [hiringManagerTitle, setHiringManagerTitle] = useState('')
-  const [companyLocation, setCompanyLocation] = useState('')
   const [jobSource, setJobSource] = useState('')
   const [cityState, setCityState] = useState(profile?.personal?.location ?? '')
 
-  // Letter header: sender from the Career Profile, employer info from the form
+  // Letter header: sender from the Career Profile; hiring manager name for the salutation
   const sender = useMemo(() => senderFromProfile(profile?.personal), [profile?.personal])
   const recipient = useMemo<CoverLetterRecipient>(() => ({
     name: hiringManagerName.trim() || undefined,
-    title: hiringManagerTitle.trim() || undefined,
-    location: companyLocation.trim() || undefined,
-  }), [hiringManagerName, hiringManagerTitle, companyLocation])
+  }), [hiringManagerName])
 
   // Result + editing state
   const [result, setResult] = useState<CoverLetter | null>(null)
@@ -411,8 +407,6 @@ function CoverLetterContent() {
       setCompany(letter.company)
       setPosition(letter.position)
       setHiringManagerName(letter.recipient?.name ?? '')
-      setHiringManagerTitle(letter.recipient?.title ?? '')
-      setCompanyLocation(letter.recipient?.location ?? '')
       const ps = letter.paragraphs?.length ? letter.paragraphs : [letter.content]
       setResult({
         cover_letter: letter.content,
@@ -546,10 +540,10 @@ function CoverLetterContent() {
   // Copy
   const handleCopy = useCallback(async () => {
     if (!result) return
-    await navigator.clipboard.writeText(buildLetterText({ sender, company, recipient, paragraphs }))
+    await navigator.clipboard.writeText(buildLetterText({ sender, recipientName: recipient.name, paragraphs }))
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
-  }, [result, sender, company, recipient, paragraphs])
+  }, [result, sender, recipient, paragraphs])
 
   // Download PDF — render through Puppeteer so the output has a real text layer
   const handleDownloadPDF = useCallback(async () => {
@@ -748,20 +742,6 @@ function CoverLetterContent() {
                     <input type="text" className={INPUT_CLASS} placeholder={t("Jane Smith")}
                       value={hiringManagerName} onChange={(e) => setHiringManagerName(e.target.value)}
                       aria-label={t("Hiring manager name")} />
-                  </div>
-                  <div>
-                    <label className={LABEL_CLASS}>{t("Hiring Manager Title")}{' '}<span className="text-[#5A5F5C] font-normal">{t("(optional)")}</span></label>
-                    <input type="text" className={INPUT_CLASS} placeholder={t("Engineering Manager")}
-                      value={hiringManagerTitle} onChange={(e) => setHiringManagerTitle(e.target.value)}
-                      aria-label={t("Hiring manager title")} />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={LABEL_CLASS}>{t("Company City, State")}{' '}<span className="text-[#5A5F5C] font-normal">{t("(optional)")}</span></label>
-                    <LocationAutocomplete value={companyLocation} onChange={setCompanyLocation} placeholder={t("San Francisco, CA")}
-                      className={INPUT_CLASS} aria-label={t("Company city and state")} />
                   </div>
                   <div>
                     <label className={LABEL_CLASS}>{t("Your City, State")}</label>

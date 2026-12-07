@@ -18,9 +18,9 @@
   plain text that Copy puts on the clipboard)
 
 ### Template
-1. Header — contact info (full name, phone, email, LinkedIn URL or portfolio link
-   from the Career Profile), the date, and employer info (hiring manager name and
-   title, company name, company city/state). Rendered by the page, not the model.
+1. Header — name, phone and email (one per line), then the date. Matches the
+   user's reference letter exactly: no LinkedIn line and no employer block.
+   Rendered by the page, not the model.
 2. Salutation — "Dear {hiring manager}," or "Dear Hiring Manager," (never
    "To Whom It May Concern"). Rendered by the page.
 3. Opening paragraph (hook & purpose) — the exact role, where it was found or who
@@ -33,14 +33,14 @@
 
 Page style (LETTER_PAGE_STYLE in LetterParts.tsx): plain business letter like a
 Word/Google Docs export — Arimo/Arial 11pt, black, regular weight only (no bold,
-no grey), line height 1.15, 1-inch margins, a blank line between blocks, contact
-info one item per line. US phone numbers are shown as 1-AAA-BBB-CCCC
+no grey), line height 1.3 (Google Docs single spacing), 1-inch margins, a blank line between blocks, contact
+info (name, phone, email) one item per line. US phone numbers are shown as 1-AAA-BBB-CCCC
 (formatPhone); other numbers as entered. PDF export (lib/pdf.ts) unscales the
 preview and forces a white page background.
 
-Form inputs for the header and opening: hiring manager name and title, company
-city/state, and "where you found the role or who referred you" (all optional).
-Saved letters store the employer info as `recipient` on SavedCoverLetter.
+Form inputs for the salutation and opening: hiring manager name (salutation) and
+"where you found the role or who referred you" (both optional). Saved letters
+store the hiring manager name as `recipient.name` on SavedCoverLetter.
 
 ## Saved Cover Letters
 - Route: /dashboard/cover-letter/saved — lists all saved letters
