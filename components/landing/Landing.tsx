@@ -12,7 +12,7 @@ type Testimonial = { quote: string; name: string; role: string; outcome: string 
 
 // TODO(입력 필요): one real quote per language, published with the person's consent.
 // Each section stays hidden until filled in. Do not invent one.
-const TESTIMONIALS: Record<LandingCopy['lang'], Testimonial | null> = { en: null, ko: null }
+const TESTIMONIALS: Record<LandingCopy['lang'], Testimonial | null> = { en: null }
 
 const eyebrow = 'font-lp-mono text-xs uppercase tracking-[0.08em] text-lp-muted md:text-[13px]'
 const shell = 'mx-auto w-full max-w-[1200px]'
@@ -74,14 +74,12 @@ function StepExample({ ex }: { ex: Step['example'] }) {
 
 export default function Landing({ c }: { c: LandingCopy }) {
   const testimonial = TESTIMONIALS[c.lang]
-  const homeHref = c.lang === 'ko' ? '/ko' : '/'
   // Korean: keep words whole when lines wrap, the way Korean readers expect.
-  const langClass = c.lang === 'ko' ? '[word-break:keep-all] [&_.font-lp-mono]:tracking-normal' : ''
 
   return (
     <div
       lang={c.lang}
-      className={`min-h-screen overflow-x-hidden bg-lp-paper font-lp-sans text-lp-ink antialiased ${langClass} [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-[3px] [&_a:focus-visible]:outline-lp-pine [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-[3px] [&_button:focus-visible]:outline-lp-pine`}
+      className={`min-h-screen overflow-x-hidden bg-lp-paper font-lp-sans text-lp-ink antialiased [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-[3px] [&_a:focus-visible]:outline-lp-pine [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-[3px] [&_button:focus-visible]:outline-lp-pine`}
     >
       <a
         href="#main"
@@ -89,7 +87,7 @@ export default function Landing({ c }: { c: LandingCopy }) {
       >
         {c.skip}
       </a>
-      <LandingNav c={c.nav} homeHref={homeHref} />
+      <LandingNav c={c.nav} homeHref="/" />
 
       <main id="main">
         {/* Hero: the offer, and the product doing it */}
@@ -98,11 +96,7 @@ export default function Landing({ c }: { c: LandingCopy }) {
             <div className="flex flex-col gap-5 lg:gap-7 lg:pt-6">
               <p className={eyebrow}>{c.hero.eyebrow}</p>
               <h1
-                className={`whitespace-pre-line text-balance font-lp-serif font-medium ${
-                  c.lang === 'ko'
-                    ? 'text-[34px] leading-[1.25] tracking-[-0.02em] lg:text-[52px] lg:leading-[1.2]'
-                    : 'text-[40px] leading-[1.08] tracking-[-0.01em] lg:text-[64px] lg:leading-[1.04] lg:tracking-[-0.015em]'
-                }`}
+                className="whitespace-pre-line text-balance font-lp-serif text-[40px] font-medium leading-[1.08] tracking-[-0.01em] lg:text-[64px] lg:leading-[1.04] lg:tracking-[-0.015em]"
               >
                 {c.hero.title}
               </h1>
@@ -186,11 +180,7 @@ export default function Landing({ c }: { c: LandingCopy }) {
           <div className={`${shell} flex flex-col gap-7 lg:gap-16`}>
             <div id="features" className="grid gap-3 lg:grid-cols-[500px_minmax(0,1fr)] lg:items-end lg:gap-[72px]">
               <h2
-                className={`text-balance font-lp-serif font-medium ${
-                  c.lang === 'ko'
-                    ? 'text-[28px] leading-[1.3] tracking-[-0.02em] lg:text-[40px] lg:leading-[1.25]'
-                    : 'text-[32px] leading-[1.15] lg:text-5xl lg:leading-[1.1]'
-                }`}
+                className="text-balance font-lp-serif text-[32px] font-medium leading-[1.15] lg:text-5xl lg:leading-[1.1]"
               >
                 {c.how.title}
               </h2>

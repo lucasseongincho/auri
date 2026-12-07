@@ -1,6 +1,6 @@
 // Landing page copy for / (components/landing/Landing.tsx).
 
-export type Lang = 'en' | 'ko'
+export type Lang = 'en'
 
 export type Step = {
   n: string

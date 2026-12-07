@@ -38,7 +38,6 @@ const SLOGAN = ['Not a score.', 'A system.'] as const
 
 const DESCRIPTOR: Record<Lang, { line: string; url: string }> = {
   en: { line: 'Resume, cover letter and interview prep, tailored to each job post.', url: 'auri-resume.com' },
-  ko: { line: '해외 취업, 공고 하나로 이력서부터 면접까지.', url: 'auri-resume.com/ko' },
 }
 
 function LogoMark({ size }: { size: number }) {
