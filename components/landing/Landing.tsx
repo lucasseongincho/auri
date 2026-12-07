@@ -5,7 +5,7 @@ import TailorDemo from './TailorDemo'
 import Pricing from './Pricing'
 import type { LandingCopy, Step } from './copy'
 
-// Landing page layout shared by / (English) and /ko (Korean).
+// Landing page layout for /.
 // Copy lives in ./copy.ts; the look comes from the lp-* tokens.
 
 type Testimonial = { quote: string; name: string; role: string; outcome: string }

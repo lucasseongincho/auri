@@ -3,7 +3,7 @@ import path from 'node:path'
 import { ImageResponse } from 'next/og'
 import type { Lang } from '@/components/landing/copy'
 
-// Shared Open Graph / Twitter card for / and /ko.
+// Shared Open Graph / Twitter card for /.
 // Brand mark, wordmark and slogan, centered so platforms that crop the
 // image (square or 2:1 thumbnails) still show all of it.
 // Rendered at build time (no request data), so reading fonts from disk is fine.

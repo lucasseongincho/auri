@@ -18,18 +18,6 @@ export default function LandingNav({ c, homeHref }: { c: NavCopy; homeHref: stri
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const langSwitch = (extra: string) => (
-    <Link
-      href={c.switchTo.href}
-      hrefLang={c.switchTo.hrefLang}
-      lang={c.switchTo.hrefLang}
-      aria-label={c.switchTo.ariaLabel}
-      className={`inline-flex min-h-[44px] items-center text-lp-ink no-underline hover:text-lp-pine ${extra}`}
-    >
-      {c.switchTo.label}
-    </Link>
-  )
-
   return (
     <header className="border-b border-lp-rule">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3 md:px-8 lg:py-[14px] xl:px-0">
@@ -57,7 +45,6 @@ export default function LandingNav({ c, homeHref }: { c: NavCopy; homeHref: stri
           >
             {c.login}
           </Link>
-          {langSwitch('border-l border-lp-rule pl-4 pr-2')}
           <StartLink
             intent="free"
             className="ml-2 inline-flex min-h-[44px] items-center rounded-lp-control bg-lp-pine px-5 font-medium text-white no-underline hover:bg-lp-pine-dark hover:text-white"
@@ -67,7 +54,6 @@ export default function LandingNav({ c, homeHref }: { c: NavCopy; homeHref: stri
         </nav>
 
         <div className="flex items-center gap-1 lg:hidden">
-          {langSwitch('px-2 text-[15px]')}
           <Link
             href="/login"
             className="inline-flex min-h-[44px] items-center px-2 text-[15px] text-lp-ink no-underline"

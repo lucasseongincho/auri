@@ -6,10 +6,6 @@ import { en } from '@/components/landing/copy'
 export const metadata: Metadata = {
   alternates: {
     canonical: 'https://www.auri-resume.com',
-    languages: {
-      en: 'https://www.auri-resume.com',
-      ko: 'https://www.auri-resume.com/ko',
-    },
   },
 }
 
