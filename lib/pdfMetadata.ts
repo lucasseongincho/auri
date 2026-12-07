@@ -31,7 +31,7 @@ function bytesToBinary(bytes: Uint8Array): string {
   return s
 }
 
-function binaryToBytes(s: string): Uint8Array {
+function binaryToBytes(s: string): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(s.length)
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff
   return out
@@ -89,7 +89,7 @@ function parseXrefTable(bin: string, xrefOffset: number): { sections: XrefSubsec
   return { sections, trailerIdx }
 }
 
-export function rewritePdfInfo(pdf: Uint8Array, meta: PdfMetadata, now: Date = new Date()): Uint8Array | null {
+export function rewritePdfInfo(pdf: Uint8Array, meta: PdfMetadata, now: Date = new Date()): Uint8Array<ArrayBuffer> | null {
   const bin = bytesToBinary(pdf)
 
   const sx = bin.lastIndexOf('startxref')

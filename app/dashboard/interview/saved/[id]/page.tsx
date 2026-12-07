@@ -279,7 +279,7 @@ export default function StudyViewPage() {
         if (node.nodeValue) node.nodeValue = cleanText(node.nodeValue)
       }
 
-      const raw = await html2pdf()
+      const raw: ArrayBuffer = await html2pdf()
         .set({
           margin: [10, 12],
           filename,
