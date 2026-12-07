@@ -6,8 +6,6 @@
 type Vars = Record<string, string | number>
 type Translate = (text: string, vars?: Vars) => string
 
-export type Locale = 'en'
-
 function translate(text: string, vars?: Vars): string {
   let out = text
   if (vars) {
@@ -16,7 +14,7 @@ function translate(text: string, vars?: Vars): string {
   return out
 }
 
-const value: { locale: Locale; t: Translate } = { locale: 'en', t: translate }
+const value: { t: Translate } = { t: translate }
 
 export function useLocale() {
   return value

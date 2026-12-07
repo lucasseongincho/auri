@@ -20,7 +20,7 @@ import type { SavedStrategy } from '@/types'
 type SortOption = 'newest' | 'oldest' | 'az' | 'za'
 
 export default function SavedStrategiesPage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
 
@@ -104,9 +104,9 @@ export default function SavedStrategiesPage() {
     }
   }
 
-  function formatDate(locale: 'en' | 'ko', iso: string) {
+  function formatDate(iso: string) {
     try {
-      return new Date(iso).toLocaleDateString(locale === 'ko' ? 'ko-KR' : 'en-US', {
+      return new Date(iso).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -242,7 +242,7 @@ export default function SavedStrategiesPage() {
                           {s.position || t("Untitled")}
                         </h3>
                         <span className="flex-shrink-0 text-xs text-[#5A5F5C] mt-0.5">
-                          {typeof s.createdAt === 'string' ? formatDate(locale, s.createdAt) : ''}
+                          {typeof s.createdAt === 'string' ? formatDate(s.createdAt) : ''}
                         </span>
                       </div>
                       <p className="text-[#1F5C4A] text-sm font-medium line-clamp-1">

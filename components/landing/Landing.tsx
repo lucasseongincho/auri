@@ -10,7 +10,7 @@ import type { LandingCopy, Step } from './copy'
 
 type Testimonial = { quote: string; name: string; role: string; outcome: string }
 
-// TODO(입력 필요): one real quote per language, published with the person's consent.
+// TODO(needs input): one real quote, published with the person's consent.
 // Each section stays hidden until filled in. Do not invent one.
 const TESTIMONIALS: Record<LandingCopy['lang'], Testimonial | null> = { en: null }
 

@@ -28,7 +28,7 @@ const SPRING = { type: 'spring' as const, stiffness: 300, damping: 30 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
-function formatDate(locale: 'en' | 'ko', iso: unknown): string {
+function formatDate(iso: unknown): string {
   try {
     // Firestore serverTimestamp() returns a Timestamp object {seconds, nanoseconds}.
     // Convert it to a JS Date before formatting; fall back to ISO string parsing.
@@ -38,8 +38,8 @@ function formatDate(locale: 'en' | 'ko', iso: unknown): string {
     } else {
       date = new Date(iso as string)
     }
-    return new Intl.DateTimeFormat(locale === 'ko' ? 'ko-KR' : 'en-US', {
-      month: locale === 'ko' ? 'long' : 'short',
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
       day: 'numeric',
       year: 'numeric',
     }).format(date)
@@ -125,7 +125,7 @@ function DeleteConfirmModal({
   onCancel: () => void
   isDeleting: boolean
 }) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   return (
     <AnimatePresence>
       <motion.div
@@ -197,7 +197,7 @@ function DeleteConfirmModal({
 
 /** Sign-in prompt shown when user is not authenticated */
 function SignInPrompt() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -244,7 +244,7 @@ function SignInPrompt() {
 
 /** Not-found state */
 function ResumeNotFound() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -282,7 +282,7 @@ function ResumeNotFound() {
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function SavedResumePage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const params = useParams<{ id: string }>()
   const router = useRouter()
   const { user, loading: authLoading, isAuthenticated } = useAuth()
@@ -536,7 +536,7 @@ export default function SavedResumePage() {
                           <div className="flex items-center justify-between mt-1.5 gap-2">
                             <span className="text-[10px] text-[#5A5F5C] flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
-                              {formatDate(locale, r.createdAt)}
+                              {formatDate(r.createdAt)}
                             </span>
                             {r.atsScore !== undefined && (
                               <span className={`
@@ -617,7 +617,7 @@ export default function SavedResumePage() {
                           </p>
                           <div className="flex items-center justify-between mt-1 gap-2">
                             <span className="text-[10px] text-[#5A5F5C]">
-                              {formatDate(locale, r.createdAt)}
+                              {formatDate(r.createdAt)}
                             </span>
                             {r.atsScore !== undefined && (
                               <span className={`text-[10px] font-semibold px-1.5 py-0.5
@@ -787,11 +787,11 @@ export default function SavedResumePage() {
                       )}
                       <span className="flex items-center gap-1.5 text-sm text-[#5A5F5C]">
                         <Calendar className="w-3.5 h-3.5" />
-                        {t("Created {v0}", { v0: formatDate(locale, resume.createdAt) })}
+                        {t("Created {v0}", { v0: formatDate(resume.createdAt) })}
                       </span>
-                      {formatDate(locale, resume.updatedAt) !== formatDate(locale, resume.createdAt) && (
+                      {formatDate(resume.updatedAt) !== formatDate(resume.createdAt) && (
                         <span className="text-sm text-[#5A5F5C]">
-                          {t("· Updated {v0}", { v0: formatDate(locale, resume.updatedAt) })}
+                          {t("· Updated {v0}", { v0: formatDate(resume.updatedAt) })}
                         </span>
                       )}
                     </div>

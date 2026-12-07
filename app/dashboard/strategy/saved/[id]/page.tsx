@@ -69,7 +69,7 @@ function DayCard({ day, dayIndex, completed, onToggle }: {
   completed: Record<string, boolean>
   onToggle: (key: string) => void
 }) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const [expanded, setExpanded] = useState(dayIndex === 0)
   const color = DAY_COLORS[dayIndex % DAY_COLORS.length]
   const completedCount = day.actions.filter((_, ai) => completed[`${day.day}-${ai}`]).length
@@ -126,7 +126,7 @@ function DayCard({ day, dayIndex, completed, onToggle }: {
 }
 
 export default function SavedStrategyDetailPage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { user, loading: authLoading } = useAuth()
   const params = useParams()
   const router = useRouter()
@@ -196,9 +196,9 @@ export default function SavedStrategyDetailPage() {
     }
   }
 
-  function formatDate(locale: 'en' | 'ko', iso: string) {
+  function formatDate(iso: string) {
     try {
-      return new Date(iso).toLocaleDateString(locale === 'ko' ? 'ko-KR' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+      return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
     } catch { return iso }
   }
 
@@ -255,7 +255,7 @@ export default function SavedStrategyDetailPage() {
                 {[saved.industry, saved.city].filter(Boolean).join(' · ')}
               </p>
               <p className="text-[#5A5F5C] text-xs mt-0.5">
-                {typeof saved.createdAt === 'string' ? formatDate(locale, saved.createdAt) : ''}
+                {typeof saved.createdAt === 'string' ? formatDate(saved.createdAt) : ''}
               </p>
             </div>
           </div>

@@ -19,8 +19,8 @@ function toMs(val: unknown): number {
   return toDate(val)?.getTime() ?? 0
 }
 
-function formatDate(locale: 'en' | 'ko', val: unknown) {
-  return formatResumeDate(val, 'Saved', locale)
+function formatDate(val: unknown) {
+  return formatResumeDate(val, 'Saved')
 }
 
 function WordBadge({ count }: { count: number }) {
@@ -36,7 +36,7 @@ function WordBadge({ count }: { count: number }) {
 }
 
 export default function SavedCoverLettersPage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { user, loading: authLoading } = useAuth()
 
   const [letters, setLetters] = useState<SavedCoverLetter[]>([])
@@ -286,7 +286,7 @@ export default function SavedCoverLettersPage() {
                     )}
                     <div className="flex items-center gap-1.5 text-xs text-[#5A5F5C]">
                       <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span>{formatDate(locale, letter.updatedAt)}</span>
+                      <span>{formatDate(letter.updatedAt)}</span>
                     </div>
                   </div>
 
