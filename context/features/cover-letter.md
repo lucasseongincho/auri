@@ -31,6 +31,13 @@
    contribute, thanks, an invitation to interview; then "Sincerely," and the
    typed name (sign-off rendered by the page).
 
+Page style (LETTER_PAGE_STYLE in LetterParts.tsx): plain business letter like a
+Word/Google Docs export — Arimo/Arial 11pt, black, regular weight only (no bold,
+no grey), line height 1.15, 1-inch margins, a blank line between blocks, contact
+info one item per line. US phone numbers are shown as 1-AAA-BBB-CCCC
+(formatPhone); other numbers as entered. PDF export (lib/pdf.ts) unscales the
+preview and forces a white page background.
+
 Form inputs for the header and opening: hiring manager name and title, company
 city/state, and "where you found the role or who referred you" (all optional).
 Saved letters store the employer info as `recipient` on SavedCoverLetter.

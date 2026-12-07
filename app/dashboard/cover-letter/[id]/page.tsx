@@ -17,7 +17,7 @@ import {
   updateCoverLetter,
 } from '@/lib/firestore'
 import { toDate, formatResumeDate } from '@/lib/utils'
-import { LetterHeader, senderFromProfile, type LetterSender } from '@/components/cover-letter/LetterParts'
+import { LetterHeader, senderFromProfile, LETTER_PAGE_STYLE, LETTER_BLOCK_GAP, type LetterSender } from '@/components/cover-letter/LetterParts'
 import type { SavedCoverLetter, CoverLetterRecipient } from '@/types'
 
 const LETTER_W = 816
@@ -68,7 +68,7 @@ function EditableParagraph({
   }
 
   return (
-    <div style={{ position: 'relative', marginBottom: '14px' }} onClick={onClick}>
+    <div style={{ position: 'relative', marginBottom: LETTER_BLOCK_GAP }} onClick={onClick}>
       {isActive ? (
         <div
           key="edit"
@@ -107,30 +107,20 @@ interface LetterShellProps {
 function LetterShell({ company, recipient, sender, children, signerName, onSignerNameChange }: LetterShellProps) {
   const { t } = useLocale()
   return (
-    <div style={{
-      fontFamily: 'Georgia, "Times New Roman", serif',
-      fontSize: '11pt',
-      lineHeight: '1.6',
-      color: '#1a1a1a',
-      background: 'white',
-      padding: `${PAGE_PADDING_TOP}px ${PAGE_PADDING_SIDE}px ${PAGE_PADDING_BOTTOM}px`,
-      minHeight: `${LETTER_H}px`,
-      width: `${LETTER_W}px`,
-      boxSizing: 'border-box',
-    }}>
+    <div style={LETTER_PAGE_STYLE}>
       <LetterHeader sender={sender} company={company} recipient={recipient} placeholderName={t("Your Name")} />
       {children}
-      <p style={{ marginBottom: '40px' }}>{t("Sincerely,")}</p>
+      <p style={{ margin: 0 }}>Sincerely,</p>
       {onSignerNameChange ? (
         <input
           value={signerName ?? sender.name}
           onChange={(e) => onSignerNameChange(e.target.value)}
           placeholder={t("Your Name")}
           style={{
-            fontFamily: 'Arial, sans-serif',
-            fontWeight: 700,
+            fontFamily: 'inherit',
+            fontWeight: 400,
             fontSize: '11pt',
-            color: '#1a1a1a',
+            color: '#000000',
             border: '1.5px solid rgba(138,90,0,0.4)',
             background: 'rgba(138,90,0,0.04)',
             borderRadius: '4px',
@@ -141,7 +131,7 @@ function LetterShell({ company, recipient, sender, children, signerName, onSigne
           }}
         />
       ) : (
-        <p style={{ fontFamily: 'Arial, sans-serif', fontWeight: 700 }}>
+        <p style={{ margin: 0 }}>
           {(signerName ?? sender.name) || t("Your Name")}
         </p>
       )}
@@ -156,7 +146,7 @@ function LetterDocReadOnly(props: Omit<LetterShellProps, 'children'> & { paragra
   return (
     <LetterShell {...shellProps}>
       {paragraphs.map((text, i) => (
-        <p key={i} style={{ marginBottom: '14px', whiteSpace: 'pre-wrap' }}>{text}</p>
+        <p key={i} style={{ margin: `0 0 ${LETTER_BLOCK_GAP} 0`, whiteSpace: 'pre-wrap' }}>{text}</p>
       ))}
     </LetterShell>
   )

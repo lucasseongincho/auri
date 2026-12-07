@@ -24,7 +24,7 @@ import { saveCoverLetter, getSavedCoverLetter, saveGuestCoverLetter } from '@/li
 import LocationAutocomplete from '@/components/ui/LocationAutocomplete'
 import CompanyAutocomplete from '@/components/ui/CompanyAutocomplete'
 import { cleanText } from '@/lib/sanitize/invisibleChars'
-import { LetterHeader, senderFromProfile, buildLetterText, type LetterSender } from '@/components/cover-letter/LetterParts'
+import { LetterHeader, senderFromProfile, buildLetterText, LETTER_PAGE_STYLE, LETTER_BLOCK_GAP, type LetterSender } from '@/components/cover-letter/LetterParts'
 import type { CoverLetter, CoverLetterRecipient } from '@/types'
 
 // ── Constants ────────────────────────────────────────────────────────────────
@@ -238,7 +238,7 @@ function EditableParagraph({
   }
 
   return (
-    <div style={{ position: 'relative', marginBottom: '14px' }} onClick={onClick}>
+    <div style={{ position: 'relative', marginBottom: LETTER_BLOCK_GAP }} onClick={onClick}>
       {isActive ? (
         // key="edit" — fresh DOM node every time editing starts; useEffect sets
         // innerText on mount so React never writes children into this div.
@@ -293,17 +293,7 @@ function LetterDocument({
   const t = useT()
   return (
     <div
-      style={{
-        fontFamily: 'Georgia, "Times New Roman", serif',
-        fontSize: '11pt',
-        lineHeight: '1.6',
-        color: '#1a1a1a',
-        background: 'white',
-        padding: `${PAGE_PADDING_TOP}px ${PAGE_PADDING_SIDE}px ${PAGE_PADDING_BOTTOM}px`,
-        minHeight: `${LETTER_H}px`,
-        width: `${LETTER_W}px`,
-        boxSizing: 'border-box',
-      }}
+      style={LETTER_PAGE_STYLE}
     >
       {/* Header, date, employer info, salutation */}
       <LetterHeader sender={sender} company={company} recipient={recipient} placeholderName={t("Your Name")} />
@@ -321,10 +311,8 @@ function LetterDocument({
       ))}
 
       {/* Closing */}
-      <p style={{ marginBottom: '40px' }}>{t("Sincerely,")}</p>
-      <p style={{ fontFamily: 'Arial, sans-serif', fontWeight: 700 }}>
-        {sender.name || t("Your Name")}
-      </p>
+      <p style={{ margin: 0 }}>Sincerely,</p>
+      <p style={{ margin: 0 }}>{sender.name || t("Your Name")}</p>
 
       {/* Invisible result reference for word count */}
       <span style={{ display: 'none' }}>{result.word_count}</span>

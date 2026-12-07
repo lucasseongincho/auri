@@ -57,6 +57,13 @@ export async function getResumeHTML(element: HTMLElement): Promise<string> {
   clone.classList.remove('printing')
   clone.querySelectorAll('button, [data-no-print]').forEach((el) => el.remove())
 
+  // The on-screen preview may be scaled to fit its panel (transform: scale(...)
+  // with a negative bottom margin). The PDF page is already the document's
+  // real size, so export it unscaled — otherwise the page ends short and the
+  // area below it shows through.
+  clone.style.transform = 'none'
+  clone.style.marginBottom = '0'
+
   const styleSheets = Array.from(document.styleSheets)
     .map((sheet) => {
       try {
@@ -86,7 +93,9 @@ export async function getResumeHTML(element: HTMLElement): Promise<string> {
   <style>
     ${embeddedFonts}
     ${styleSheets}
-    body { margin: 0; padding: 0; background: white; }
+    /* After the app CSS, which gives html/body the ivory app background:
+       the exported page is plain white, like a Word export. */
+    html, body { margin: 0; padding: 0; background: #FFFFFF !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   </style>
 </head>
