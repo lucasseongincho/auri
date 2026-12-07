@@ -582,23 +582,24 @@ Be specific and immediately executable. Include real URLs. No vague advice.`
 // ── Feature 8 — Cover Letter Generator ───────────────────────────────────────
 
 /**
- * Cover Letter Generator prompt — v2
+ * Cover Letter Generator prompt — v3 (template structure)
  *
- * Core concept: The best cover letters are direct, keyword-rich, and
- * show the candidate actually read the job posting. They don't echo
- * the company mission — they show the candidate's working standard.
+ * Follows the AURI cover letter template. The page renders the header
+ * (contact info, date, employer info) and the salutation and sign-off;
+ * the model writes only the paragraphs:
  *
- * Why explicit JD keywords: Generic descriptions fail ATS and
- * fail human readers. Naming "Active Directory" beats "user management
- * systems" every time. Forces Claude to scan the JD, not write generically.
+ *   Opening (hook & purpose): name the exact role, where it was found or who
+ *     referred the candidate, and briefly why the role and company appeal.
+ *   Body, 1–2 paragraphs (fit & proof): connect key skills to the job
+ *     description with concrete examples and metrics — not a resume recap.
+ *   Closing: reiterate interest and how the candidate can contribute, thank
+ *     the reader, and invite an interview or next step.
+ *
+ * Why explicit JD keywords: Generic descriptions fail ATS and human readers.
+ * Naming "Active Directory" beats "user management systems" every time.
  *
  * Why address practical requirements: Most candidates skip shift/on-call
- * requirements. Addressing them directly signals genuine interest and
- * saves both parties time.
- *
- * Why no mission echoes in closing: Echoing a company's mission back
- * to them reads as filler. A closing that connects the candidate's
- * working style to the company's operational culture is 10x stronger.
+ * requirements. Addressing them directly signals genuine interest.
  *
  * Why 280-300 words: Long enough for a complete narrative, short enough
  * for a hiring manager to read in under 60 seconds.
@@ -609,25 +610,39 @@ export function buildCoverLetterPrompt(
   jobDescription: string,
   experienceSummary: string,
   hiringManagerName?: string,
-  cityState?: string
+  cityState?: string,
+  jobSource?: string
 ): string {
-  const salutation = hiringManagerName
-    ? `Dear ${hiringManagerName},`
-    : 'Dear Hiring Manager,'
+  const source = jobSource?.trim()
 
   return `Write a professional cover letter for the position of ${position} at ${company}.
 ${cityState ? `The applicant is based in ${cityState}.` : ''}
-${hiringManagerName ? `Address it to ${hiringManagerName}.` : ''}
+${hiringManagerName ? `It is addressed to ${hiringManagerName}.` : ''}
+${source ? `Where the applicant found the role / who referred them: ${source}` : 'The applicant did not say where they found the role. Do not invent a source, job board, or referral.'}
 
 WORD COUNT REQUIREMENT — THIS IS MANDATORY:
 The paragraphs array MUST contain a MINIMUM of 280 words and a MAXIMUM of 300 words. Count every word before outputting. If your draft is under 280 words, expand it — add more specific detail, a concrete example, or a stronger argument. If your draft exceeds 300 words, trim it. Do NOT output a response under 280 words or over 300 words under any circumstances.
 
-STRUCTURE REQUIREMENTS:
-- Write 3 to 4 paragraphs total. The exact number should match the depth of the content needed to stay within 280-300 words.
-- Paragraph 1 (opening): Begin with a powerful, memorable hook. NOT "I am applying for..." and NOT "I am writing to express my interest...". Hook the reader with a bold, direct statement about the candidate's work standard or attitude — ideally one that signals reliability, ownership, or technical confidence. It should feel like something only THIS candidate would say, not a generic opener. Never echo the company's mission statement. This paragraph alone should be 55-65 words.
-- Middle paragraphs (body): Connect specific experience to the company's exact needs. Be concrete — name technologies, metrics, or outcomes. These paragraphs together should be 155-175 words.
-- Final paragraph (closing): A confident, specific call to action. Show you understand HOW this company operates (culture, pace, structure) and that you've already demonstrated that behavior — with one brief, specific example. Never echo the company mission statement back to them. Never say 'I am excited to contribute to [mission].' Instead, connect your working style to their operational culture. 45-55 words.
-- Tone: human, direct, no-nonsense. Write like someone who is confident and doesn't need to impress — they just need to show they'll get the job done. Avoid: corporate buzzwords, mission echoes, vague enthusiasm, phrases like 'I am passionate about' or 'I am excited to'. Every sentence must earn its place.
+STRUCTURE — follow this template exactly. Write 3 or 4 paragraphs: one opening, one or two body paragraphs, one closing. Do NOT write the header, date, salutation, or sign-off — those are added separately.
+
+1. Opening paragraph — hook & purpose (55-70 words):
+- Name the exact role ("${position}") within the first two sentences.
+${source ? `- Say where the applicant found the role or who referred them (${source}). If it is a person, name them.` : '- Do not mention where the role was found.'}
+- Briefly state why this role and ${company} appeal to the applicant. Be specific — point to the team, the product, the kind of work, or something concrete from the job description. Do not paste or paraphrase the company's mission statement, and no flattery.
+- Open with a strong, direct first sentence. Avoid stock openers like "I am writing to express my interest" or "I am excited to apply".
+
+2. Body — fit & proof (1 or 2 paragraphs, 150-175 words together):
+- Connect the applicant's key skills and experience directly to the requirements in the job description. Do not simply restate the resume — explain why each piece of experience matters for THIS role.
+- Use concrete examples and metrics to show the impact of the work (numbers, scale, outcomes, named tools).
+
+3. Closing paragraph (45-60 words):
+- Reiterate interest in the role and say briefly how the applicant can contribute.
+- Thank the reader for their time.
+- Invite an interview or next step, confidently and specifically.
+
+FACTS RULE: Use only facts stated in the experience summary below. Never invent metrics, outcomes, tools, responsibilities, or anecdotes (for example "on schedule" or "with zero callbacks") that the summary does not state. If a detail is not there, write around it instead of making it up.
+
+Tone: human, direct, no-nonsense. Write like someone who is confident and doesn't need to impress — they just need to show they'll get the job done. Avoid corporate buzzwords, vague enthusiasm, and phrases like 'I am passionate about'. Every sentence must earn its place.
 
 ROLE FOCUS RULE: The experience summary below includes relevance hints in brackets ([PRIMARY], [SECONDARY], [SUPPORTING]). Follow them strictly:
 - PRIMARY experiences: feature prominently, use their specific details, name their tools and metrics directly
@@ -645,19 +660,17 @@ ${experienceSummary}
 Job description:
 ${jobDescription || '(not provided — write for the role and company generally)'}
 
-JD KEYWORD RULE: Scan the job description for specific tools, systems, certifications, and requirements. Name them explicitly in the letter body — do not use generic descriptions. For example: if the JD says 'Active Directory', write 'Active Directory', not 'user account management systems'. If the JD mentions specific certifications as a plus, and the candidate has them or is pursuing them, connect them to a specific JD requirement — explain WHY the certification matters for this role, not just that it exists.
+JD KEYWORD RULE: Scan the job description for specific tools, systems, certifications, and requirements. Name them explicitly in the body — do not use generic descriptions. For example: if the JD says 'Active Directory', write 'Active Directory', not 'user account management systems'. If the JD mentions specific certifications as a plus, and the candidate has them or is pursuing them, connect them to a specific JD requirement — explain WHY the certification matters for this role, not just that it exists.
 
-PRACTICAL REQUIREMENTS RULE: If the job description mentions specific practical requirements (shift flexibility, on-call availability, travel, physical requirements, etc.), acknowledge them directly and confidently in the letter. Do not ignore them. Most candidates skip these — addressing them directly shows the candidate read the posting carefully and is not deterred. Keep it brief — one sentence is enough.
+PRACTICAL REQUIREMENTS RULE: If the job description mentions specific practical requirements (shift flexibility, on-call availability, travel, physical requirements, etc.), acknowledge them directly and confidently in the letter. Do not ignore them. Keep it brief — one sentence is enough.
 
 Return ONLY valid JSON with exactly these fields:
 {
-  "paragraphs": ["string", "string", ...],  // array of 3-6 paragraph strings, no salutation or sign-off
-  "cover_letter": "string (full plain text: salutation + all paragraphs + sign-off, for copy/paste)",
-  "word_count": number (count only the paragraphs, not salutation/sign-off),
+  "paragraphs": ["string", "string", ...],  // 3 or 4 paragraph strings: opening, 1-2 body, closing. No header, salutation or sign-off
+  "cover_letter": "string (the paragraphs joined with blank lines)",
+  "word_count": number (count only the paragraphs),
   "opening_hook": "string (the first sentence of paragraph 1, for UI callout)"
-}
-
-Salutation to use: ${salutation}`
+}`
 }
 
 /**
@@ -681,7 +694,7 @@ Rewrite ONLY this paragraph to be more impactful, specific, and compelling:
 "${selectedParagraph}"
 
 Rules:
-- Keep the same structural role (opening hook, body argument, or closing CTA)
+- Keep the same role in the letter's structure: opening (role, where it was found, why it appeals), body (fit and proof with concrete examples), or closing (renewed interest, thanks, invitation to interview)
 - Make it more concrete — add a specific result, metric, or insight if possible
 - Do not add a salutation or sign-off
 - Adjust length slightly if needed to keep the full letter near 280-300 words

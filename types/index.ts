@@ -346,10 +346,18 @@ export interface SavedInterviewPrep {
 }
 
 // Saved cover letter: users/{uid}/cover-letters/{id}
+/** Employer info shown in the cover letter header (all optional besides the company). */
+export interface CoverLetterRecipient {
+  name?: string      // hiring manager's name
+  title?: string     // hiring manager's title
+  location?: string  // company city and state, or full address
+}
+
 export interface SavedCoverLetter {
   id: string
   company: string
   position: string
+  recipient?: CoverLetterRecipient
   content: string         // full plain text
   paragraphs: string[]    // editable paragraph array
   wordCount: number

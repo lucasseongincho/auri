@@ -16,6 +16,7 @@ interface CoverLetterRequestBody {
   experienceSummary: string
   hiringManagerName?: string
   cityState?: string
+  jobSource?: string // where the role was found / who referred the applicant
   uid?: string
   isPro?: boolean
   // assist mode
@@ -87,7 +88,8 @@ export async function POST(req: NextRequest) {
         body.jobDescription ?? '',
         body.experienceSummary ?? '',
         body.hiringManagerName,
-        body.cityState
+        body.cityState,
+        body.jobSource?.slice(0, 200)
       )
     }
 

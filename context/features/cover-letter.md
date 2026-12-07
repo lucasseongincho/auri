@@ -2,14 +2,32 @@
 
 ## Feature 8 — Cover Letter Generator
 - Pulls experience from Career Profile automatically
-- Generates 280–300 word cover letter starting with a powerful hook
+- Generates a 280–300 word letter (paragraphs only) in the AURI template below
 - Word count progress bar in the result panel
 - Paragraph-level inline editing (EditableParagraph component)
 - Save button in page header (amber/F59E0B color scheme)
 - Prompts: see lib/prompts.ts → buildCoverLetterPrompt()
-- Concept: direct hook → JD-keyword-rich body → practical requirements →
-  culture fit → specific closing. Never echo mission. See comment block
-  above buildCoverLetterPrompt() for full rationale.
+- Header and sign-off rendering: components/cover-letter/LetterParts.tsx
+  (shared by the generator and the saved-letter page; also builds the
+  plain text that Copy puts on the clipboard)
+
+### Template
+1. Header — contact info (full name, phone, email, LinkedIn URL or portfolio link
+   from the Career Profile), the date, and employer info (hiring manager name and
+   title, company name, company city/state). Rendered by the page, not the model.
+2. Salutation — "Dear {hiring manager}," or "Dear Hiring Manager," (never
+   "To Whom It May Concern"). Rendered by the page.
+3. Opening paragraph (hook & purpose) — the exact role, where it was found or who
+   referred the applicant, and briefly why the role and company appeal.
+4. Body, 1–2 paragraphs (fit & proof) — skills and experience tied to the job
+   description with concrete examples and metrics; not a resume recap.
+5. Closing paragraph & sign-off — renewed interest and how the applicant can
+   contribute, thanks, an invitation to interview; then "Sincerely," and the
+   typed name (sign-off rendered by the page).
+
+Form inputs for the header and opening: hiring manager name and title, company
+city/state, and "where you found the role or who referred you" (all optional).
+Saved letters store the employer info as `recipient` on SavedCoverLetter.
 
 ## Saved Cover Letters
 - Route: /dashboard/cover-letter/saved — lists all saved letters

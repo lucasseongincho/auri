@@ -17,7 +17,8 @@ import {
   updateCoverLetter,
 } from '@/lib/firestore'
 import { toDate, formatResumeDate } from '@/lib/utils'
-import type { SavedCoverLetter } from '@/types'
+import { LetterHeader, senderFromProfile, type LetterSender } from '@/components/cover-letter/LetterParts'
+import type { SavedCoverLetter, CoverLetterRecipient } from '@/types'
 
 const LETTER_W = 816
 const LETTER_H = 1056
@@ -96,20 +97,15 @@ function EditableParagraph({
 
 interface LetterShellProps {
   company: string
-  name: string
-  email: string
-  phone: string
-  location: string
+  recipient?: CoverLetterRecipient
+  sender: LetterSender
   children: React.ReactNode
   signerName?: string
   onSignerNameChange?: (val: string) => void
 }
 
-function LetterShell({ company, name, email, phone, location, children, signerName, onSignerNameChange }: LetterShellProps) {
+function LetterShell({ company, recipient, sender, children, signerName, onSignerNameChange }: LetterShellProps) {
   const { t } = useLocale()
-  const today = new Date().toLocaleDateString('en-US', {
-    year: 'numeric', month: 'long', day: 'numeric',
-  })
   return (
     <div style={{
       fontFamily: 'Georgia, "Times New Roman", serif',
@@ -122,26 +118,12 @@ function LetterShell({ company, name, email, phone, location, children, signerNa
       width: `${LETTER_W}px`,
       boxSizing: 'border-box',
     }}>
-      <div style={{ marginBottom: '24px' }}>
-        <p style={{ fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: '13pt', margin: '0 0 4px 0' }}>
-          {name || t("Your Name")}
-        </p>
-        <p style={{ fontFamily: 'Arial, sans-serif', fontSize: '9.5pt', color: '#555', margin: 0 }}>
-          {[location, email, phone].filter(Boolean).join('  ·  ')}
-        </p>
-      </div>
-      <p style={{ fontFamily: 'Arial, sans-serif', fontSize: '10pt', color: '#444', marginBottom: '20px' }}>
-        {today}
-      </p>
-      <div style={{ marginBottom: '24px' }}>
-        <p style={{ margin: 0 }}>{company}</p>
-      </div>
-      <p style={{ marginBottom: '16px', fontWeight: 500 }}>{t("Dear Hiring Manager,")}</p>
+      <LetterHeader sender={sender} company={company} recipient={recipient} placeholderName={t("Your Name")} />
       {children}
       <p style={{ marginBottom: '40px' }}>{t("Sincerely,")}</p>
       {onSignerNameChange ? (
         <input
-          value={signerName ?? name}
+          value={signerName ?? sender.name}
           onChange={(e) => onSignerNameChange(e.target.value)}
           placeholder={t("Your Name")}
           style={{
@@ -160,7 +142,7 @@ function LetterShell({ company, name, email, phone, location, children, signerNa
         />
       ) : (
         <p style={{ fontFamily: 'Arial, sans-serif', fontWeight: 700 }}>
-          {(signerName ?? name) || t("Your Name")}
+          {(signerName ?? sender.name) || t("Your Name")}
         </p>
       )}
     </div>
@@ -360,7 +342,7 @@ export default function CoverLetterDetailPage() {
     try {
       const { getResumeHTML, requestPdf } = await import('@/lib/pdf')
       const html = await getResumeHTML(letterDocRef.current)
-      const signer = letter.signerName || personal.name
+      const signer = letter.signerName || sender.name
       const res = await requestPdf(html, {
         filename,
         title: signer ? `Cover Letter - ${signer}` : 'Cover Letter',
@@ -400,12 +382,7 @@ export default function CoverLetterDetailPage() {
     }
   }
 
-  const personal = {
-    name: profile?.personal?.name ?? '',
-    email: profile?.personal?.email ?? '',
-    phone: profile?.personal?.phone ?? '',
-    location: profile?.personal?.location ?? '',
-  }
+  const sender = senderFromProfile(profile?.personal)
 
   // ── Auth gate ──────────────────────────────────────────────────────────────
   if (!authLoading && !user) {
@@ -607,7 +584,7 @@ export default function CoverLetterDetailPage() {
                     onClick={() => {
                       setIsEditMode(true)
                       setEditedParagraphs(letter.paragraphs?.length ? letter.paragraphs : [letter.content])
-                      setEditedSignerName(letter.signerName ?? personal.name)
+                      setEditedSignerName(letter.signerName ?? sender.name)
                     }}
                     className="flex items-center gap-1.5 px-3 py-2 rounded-[4px] text-xs font-semibold
                       border border-[#1F5C4A]/40 text-[#1F5C4A] hover:bg-[#1F5C4A]/10 transition-colors"
@@ -702,7 +679,8 @@ export default function CoverLetterDetailPage() {
                   {isEditMode ? (
                     <LetterDocEditable
                       company={letter.company}
-                      {...personal}
+                      recipient={letter.recipient}
+                      sender={sender}
                       signerName={editedSignerName}
                       onSignerNameChange={setEditedSignerName}
                       paragraphs={editedParagraphs}
@@ -717,7 +695,8 @@ export default function CoverLetterDetailPage() {
                   ) : (
                     <LetterDocReadOnly
                       company={letter.company}
-                      {...personal}
+                      recipient={letter.recipient}
+                      sender={sender}
                       signerName={letter.signerName}
                       paragraphs={letter.paragraphs?.length ? letter.paragraphs : [letter.content]}
                     />

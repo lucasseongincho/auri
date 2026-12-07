@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   Suspense,
@@ -23,7 +24,8 @@ import { saveCoverLetter, getSavedCoverLetter, saveGuestCoverLetter } from '@/li
 import LocationAutocomplete from '@/components/ui/LocationAutocomplete'
 import CompanyAutocomplete from '@/components/ui/CompanyAutocomplete'
 import { cleanText } from '@/lib/sanitize/invisibleChars'
-import type { CoverLetter } from '@/types'
+import { LetterHeader, senderFromProfile, buildLetterText, type LetterSender } from '@/components/cover-letter/LetterParts'
+import type { CoverLetter, CoverLetterRecipient } from '@/types'
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -269,9 +271,9 @@ function EditableParagraph({
 
 interface LetterDocProps {
   result: CoverLetter
-  personal: { name: string; email: string; phone: string; location: string }
+  sender: LetterSender
   company: string
-  hiringManagerName: string
+  recipient: CoverLetterRecipient
   paragraphs: string[]
   activeParagraphIdx: number | null
   onParagraphClick: (idx: number) => void
@@ -280,22 +282,15 @@ interface LetterDocProps {
 
 function LetterDocument({
   result,
-  personal,
+  sender,
   company,
-  hiringManagerName,
+  recipient,
   paragraphs,
   activeParagraphIdx,
   onParagraphClick,
   onParagraphChange,
 }: LetterDocProps) {
   const t = useT()
-  const today = new Date().toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-  const salutation = hiringManagerName ? `Dear ${hiringManagerName},` : 'Dear Hiring Manager,'
-
   return (
     <div
       style={{
@@ -310,31 +305,8 @@ function LetterDocument({
         boxSizing: 'border-box',
       }}
     >
-      {/* Sender block */}
-      <div style={{ marginBottom: '24px' }}>
-        <p style={{ fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: '13pt', margin: '0 0 4px 0' }}>
-          {personal.name || t("Your Name")}
-        </p>
-        <p style={{ fontFamily: 'Arial, sans-serif', fontSize: '9.5pt', color: '#555', margin: 0 }}>
-          {[personal.location, personal.email, personal.phone].filter(Boolean).join('  ·  ')}
-        </p>
-      </div>
-
-      {/* Date */}
-      <p style={{ fontFamily: 'Arial, sans-serif', fontSize: '10pt', color: '#444', marginBottom: '20px' }}>
-        {today}
-      </p>
-
-      {/* Recipient */}
-      <div style={{ marginBottom: '24px' }}>
-        {hiringManagerName && (
-          <p style={{ margin: '0 0 2px 0', fontWeight: 600 }}>{hiringManagerName}</p>
-        )}
-        <p style={{ margin: 0 }}>{company}</p>
-      </div>
-
-      {/* Salutation */}
-      <p style={{ marginBottom: '16px', fontWeight: 500 }}>{salutation}</p>
+      {/* Header, date, employer info, salutation */}
+      <LetterHeader sender={sender} company={company} recipient={recipient} placeholderName={t("Your Name")} />
 
       {/* Body paragraphs — Easy Tune */}
       {paragraphs.map((text, i) => (
@@ -351,7 +323,7 @@ function LetterDocument({
       {/* Closing */}
       <p style={{ marginBottom: '40px' }}>{t("Sincerely,")}</p>
       <p style={{ fontFamily: 'Arial, sans-serif', fontWeight: 700 }}>
-        {personal.name || t("Your Name")}
+        {sender.name || t("Your Name")}
       </p>
 
       {/* Invisible result reference for word count */}
@@ -408,7 +380,18 @@ function CoverLetterContent() {
     profile && profile.experience.length > 0 ? buildExperienceSummary(profile, profile?.target?.position) : ''
   )
   const [hiringManagerName, setHiringManagerName] = useState('')
+  const [hiringManagerTitle, setHiringManagerTitle] = useState('')
+  const [companyLocation, setCompanyLocation] = useState('')
+  const [jobSource, setJobSource] = useState('')
   const [cityState, setCityState] = useState(profile?.personal?.location ?? '')
+
+  // Letter header: sender from the Career Profile, employer info from the form
+  const sender = useMemo(() => senderFromProfile(profile?.personal), [profile?.personal])
+  const recipient = useMemo<CoverLetterRecipient>(() => ({
+    name: hiringManagerName.trim() || undefined,
+    title: hiringManagerTitle.trim() || undefined,
+    location: companyLocation.trim() || undefined,
+  }), [hiringManagerName, hiringManagerTitle, companyLocation])
 
   // Result + editing state
   const [result, setResult] = useState<CoverLetter | null>(null)
@@ -439,6 +422,9 @@ function CoverLetterContent() {
       if (!letter) return
       setCompany(letter.company)
       setPosition(letter.position)
+      setHiringManagerName(letter.recipient?.name ?? '')
+      setHiringManagerTitle(letter.recipient?.title ?? '')
+      setCompanyLocation(letter.recipient?.location ?? '')
       const ps = letter.paragraphs?.length ? letter.paragraphs : [letter.content]
       setResult({
         cover_letter: letter.content,
@@ -513,7 +499,7 @@ function CoverLetterContent() {
 
     const fullText = await stream('/api/claude/cover-letter', {
       position, company, jobDescription, experienceSummary,
-      hiringManagerName, cityState, uid: user?.uid, isPro: false,
+      hiringManagerName, cityState, jobSource, uid: user?.uid, isPro: false,
     }, { onError: (err) => setGenerateError(err) })
 
     if (fullText) {
@@ -534,6 +520,7 @@ function CoverLetterContent() {
           const guestId = saveGuestCoverLetter({
             company,
             position,
+            recipient,
             content: ps.join('\n\n'),
             paragraphs: ps,
             wordCount: parsed.word_count,
@@ -548,7 +535,7 @@ function CoverLetterContent() {
         setGenerateError(t("Could not parse the cover letter. Please try again."))
       }
     }
-  }, [position, company, jobDescription, experienceSummary, hiringManagerName, cityState, user?.uid, stream])
+  }, [position, company, jobDescription, experienceSummary, hiringManagerName, cityState, jobSource, recipient, user?.uid, stream])
 
   // Paragraph click — set active (no toggle; deactivation happens via outer container click)
   const handleParagraphClick = useCallback((idx: number) => {
@@ -571,11 +558,10 @@ function CoverLetterContent() {
   // Copy
   const handleCopy = useCallback(async () => {
     if (!result) return
-    const body = paragraphs.filter(Boolean).join('\n\n')
-    await navigator.clipboard.writeText(body)
+    await navigator.clipboard.writeText(buildLetterText({ sender, company, recipient, paragraphs }))
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
-  }, [result, paragraphs])
+  }, [result, sender, company, recipient, paragraphs])
 
   // Download PDF — render through Puppeteer so the output has a real text layer
   const handleDownloadPDF = useCallback(async () => {
@@ -621,6 +607,7 @@ function CoverLetterContent() {
       const payload = {
         company,
         position,
+        recipient,
         content: paragraphs.join('\n\n'),
         paragraphs,
         wordCount,
@@ -642,17 +629,10 @@ function CoverLetterContent() {
     } finally {
       setSaving(false)
     }
-  }, [result, user?.uid, company, position, paragraphs, savedId])
+  }, [result, user?.uid, company, position, recipient, paragraphs, savedId])
 
   // Word count (live, from paragraphs state)
   const currentWordCount = countWords(paragraphs.join(' '))
-
-  const personal = {
-    name: profile?.personal?.name ?? '',
-    email: profile?.personal?.email ?? '',
-    phone: profile?.personal?.phone ?? '',
-    location: cityState || (profile?.personal?.location ?? ''),
-  }
 
   const canUndo = historyIdx > 0
   const canRedo = historyIdx < history.length - 1
@@ -782,10 +762,31 @@ function CoverLetterContent() {
                       aria-label={t("Hiring manager name")} />
                   </div>
                   <div>
+                    <label className={LABEL_CLASS}>{t("Hiring Manager Title")}{' '}<span className="text-[#5A5F5C] font-normal">{t("(optional)")}</span></label>
+                    <input type="text" className={INPUT_CLASS} placeholder={t("Engineering Manager")}
+                      value={hiringManagerTitle} onChange={(e) => setHiringManagerTitle(e.target.value)}
+                      aria-label={t("Hiring manager title")} />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className={LABEL_CLASS}>{t("Company City, State")}{' '}<span className="text-[#5A5F5C] font-normal">{t("(optional)")}</span></label>
+                    <LocationAutocomplete value={companyLocation} onChange={setCompanyLocation} placeholder={t("San Francisco, CA")}
+                      className={INPUT_CLASS} aria-label={t("Company city and state")} />
+                  </div>
+                  <div>
                     <label className={LABEL_CLASS}>{t("Your City, State")}</label>
                     <LocationAutocomplete value={cityState} onChange={setCityState} placeholder={t("New York, NY")}
                       className={INPUT_CLASS} aria-label={t("City and state")} />
                   </div>
+                </div>
+
+                <div>
+                  <label className={LABEL_CLASS}>{t("Where you found the role or who referred you")}{' '}<span className="text-[#5A5F5C] font-normal">{t("(optional)")}</span></label>
+                  <input type="text" className={INPUT_CLASS} placeholder={t("LinkedIn, or referred by Alex Kim")}
+                    value={jobSource} onChange={(e) => setJobSource(e.target.value)} maxLength={200}
+                    aria-label={t("Where you found the role or who referred you")} />
                 </div>
 
                 <div>
@@ -957,9 +958,9 @@ function CoverLetterContent() {
                   >
                     <LetterDocument
                       result={result}
-                      personal={personal}
+                      sender={sender}
                       company={company}
-                      hiringManagerName={hiringManagerName}
+                      recipient={recipient}
                       paragraphs={paragraphs}
                       activeParagraphIdx={activeParagraphIdx}
                       onParagraphClick={handleParagraphClick}
