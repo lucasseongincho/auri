@@ -621,26 +621,26 @@ ${hiringManagerName ? `It is addressed to ${hiringManagerName}.` : ''}
 ${source ? `Where the applicant found the role / who referred them: ${source}` : 'The applicant did not say where they found the role. Do not invent a source, job board, or referral.'}
 
 WORD COUNT REQUIREMENT — THIS IS MANDATORY:
-The paragraphs array MUST contain a MINIMUM of 280 words and a MAXIMUM of 300 words. Count every word before outputting. If your draft is under 280 words, expand it — add more specific detail, a concrete example, or a stronger argument. If your draft exceeds 300 words, trim it. Do NOT output a response under 280 words or over 300 words under any circumstances.
+The paragraphs together MUST total between 280 and 300 words — aim for about 290. Letters written for this prompt tend to come out 10-20 words short, so write each paragraph to the top of its range below. Do NOT go under 280 or over 300 words.
 
 STRUCTURE — follow this template exactly. Write 3 or 4 paragraphs: one opening, one or two body paragraphs, one closing. Do NOT write the header, date, salutation, or sign-off — those are added separately.
 
-1. Opening paragraph — hook & purpose (55-70 words):
+1. Opening paragraph — hook & purpose (about 70 words):
 - Name the exact role ("${position}") within the first two sentences.
 ${source ? `- Say where the applicant found the role or who referred them (${source}). If it is a person, name them.` : '- Do not mention where the role was found.'}
 - Briefly state why this role and ${company} appeal to the applicant. Be specific — point to the team, the product, the kind of work, or something concrete from the job description. Do not paste or paraphrase the company's mission statement, and no flattery.
 - Open with a strong, direct first sentence. Avoid stock openers like "I am writing to express my interest" or "I am excited to apply".
 
-2. Body — fit & proof (1 or 2 paragraphs, 150-175 words together):
+2. Body — fit & proof (1 or 2 paragraphs, about 175 words together):
 - Connect the applicant's key skills and experience directly to the requirements in the job description. Do not simply restate the resume — explain why each piece of experience matters for THIS role.
 - Use concrete examples and metrics to show the impact of the work (numbers, scale, outcomes, named tools).
 
-3. Closing paragraph (45-60 words):
+3. Closing paragraph (about 55 words):
 - Reiterate interest in the role and say briefly how the applicant can contribute.
 - Thank the reader for their time.
 - Invite an interview or next step, confidently and specifically.
 
-FACTS RULE: Use only facts stated in the experience summary below. Never invent metrics, outcomes, tools, responsibilities, or anecdotes (for example "on schedule" or "with zero callbacks") that the summary does not state. If a detail is not there, write around it instead of making it up.
+FACTS RULE: Use only facts stated in this prompt — the experience summary, the job description, and the referral/source line. Never invent metrics, outcomes, tools, responsibilities, or anecdotes (for example "on schedule" or "with zero callbacks") that are not stated. This includes the referral: say only who referred the applicant or where they found the role — never invent how they met, what the referrer said, or what the applicant learned about the team. List only the duties the summary names. If a detail is not there, write around it instead of making it up.
 
 Tone: human, direct, no-nonsense. Write like someone who is confident and doesn't need to impress — they just need to show they'll get the job done. Avoid corporate buzzwords, vague enthusiasm, and phrases like 'I am passionate about'. Every sentence must earn its place.
 
@@ -664,6 +664,8 @@ JD KEYWORD RULE: Scan the job description for specific tools, systems, certifica
 
 PRACTICAL REQUIREMENTS RULE: If the job description mentions specific practical requirements (shift flexibility, on-call availability, travel, physical requirements, etc.), acknowledge them directly and confidently in the letter. Do not ignore them. Keep it brief — one sentence is enough.
 
+Output ONLY the JSON object below — no drafts, plans, word counts, or commentary before or after it.
+
 Return ONLY valid JSON with exactly these fields:
 {
   "paragraphs": ["string", "string", ...],  // 3 or 4 paragraph strings: opening, 1-2 body, closing. No header, salutation or sign-off
@@ -671,6 +673,51 @@ Return ONLY valid JSON with exactly these fields:
   "word_count": number (count only the paragraphs),
   "opening_hook": "string (the first sentence of paragraph 1, for UI callout)"
 }`
+}
+
+// ── Cover letter length enforcement ──────────────────────────────────────────
+// The model can't count its own words reliably (it lands within about ±20 of
+// the target), so the route counts in code and, when a letter falls outside
+// 280-300 words, asks for a revision with the exact number of words to add or
+// cut. Counting matches the page's word-count bar (whitespace-separated words
+// across all paragraphs).
+
+export const COVER_LETTER_MIN_WORDS = 280
+export const COVER_LETTER_MAX_WORDS = 300
+const COVER_LETTER_TARGET_WORDS = 290
+
+export function countLetterWords(paragraphs: string[]): number {
+  const text = paragraphs.join(' ').trim()
+  return text ? text.split(/\s+/).length : 0
+}
+
+export function isLetterLengthInRange(paragraphs: string[]): boolean {
+  const n = countLetterWords(paragraphs)
+  return n >= COVER_LETTER_MIN_WORDS && n <= COVER_LETTER_MAX_WORDS
+}
+
+export function buildCoverLetterLengthFixPrompt(
+  paragraphs: string[],
+  position: string,
+  company: string
+): string {
+  const total = countLetterWords(paragraphs)
+  const delta = COVER_LETTER_TARGET_WORDS - total
+  const instruction = delta > 0
+    ? `ADD about ${delta} words`
+    : `CUT about ${-delta} words`
+  return `Below is a cover letter for ${position} at ${company}. It is ${total} words long. It must be between ${COVER_LETTER_MIN_WORDS} and ${COVER_LETTER_MAX_WORDS} words, so ${instruction} to bring it to about ${COVER_LETTER_TARGET_WORDS} words.
+
+${paragraphs.map((p, i) => `[Paragraph ${i + 1} — ${countLetterWords([p])} words]\n${p}`).join('\n\n')}
+
+Rules:
+- Make the change mostly in the body paragraph(s). Touch the opening and closing only if needed.
+- Keep the same number of paragraphs and what each one does: the opening names the role, where it was found and why it appeals; the body gives fit and proof; the closing reiterates interest, thanks the reader and invites an interview.
+- Keep every fact as it is. When adding words, add detail or explanation using only facts already in the letter — never invent metrics, tools, outcomes, or anecdotes.
+- Do not add a salutation, header, or sign-off.
+
+Output ONLY this JSON object, with no drafts, word counts, or commentary:
+{"paragraphs": ["string", ...]}`
 }
 
 /**

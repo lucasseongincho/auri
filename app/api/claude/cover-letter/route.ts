@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { streamClaude, toSanitizedTextStream, buildErrorResponse } from '@/lib/claude'
 import { buildCoverLetterPrompt, buildCoverLetterAssistPrompt } from '@/lib/prompts'
+import { generateLetter } from '@/lib/coverLetter'
 import { checkRateLimit, getIdentifier, rateLimitResponse } from '@/lib/rateLimit'
 import { getAuthenticatedUser } from '@/lib/verifyAuth'
 import { checkAndIncrementFreeUsage } from '@/lib/freeTier'
@@ -70,35 +71,41 @@ export async function POST(req: NextRequest) {
       return buildErrorResponse('position and company are required', 400)
     }
 
-    let prompt: string
     if (body.mode === 'assist') {
       if (!body.selectedParagraph || !body.allParagraphs?.length) {
         return buildErrorResponse('selectedParagraph and allParagraphs are required for assist mode', 400)
       }
-      prompt = buildCoverLetterAssistPrompt(
+      const prompt = buildCoverLetterAssistPrompt(
         body.selectedParagraph,
         body.allParagraphs,
         body.position,
         body.company
       )
-    } else {
-      prompt = buildCoverLetterPrompt(
-        body.position,
-        body.company,
-        body.jobDescription ?? '',
-        body.experienceSummary ?? '',
-        body.hiringManagerName,
-        body.cityState,
-        body.jobSource?.slice(0, 200)
-      )
+      const stream = await attemptStream(prompt)
+      return new Response(stream, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Transfer-Encoding': 'chunked',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      })
     }
 
-    const stream = await attemptStream(prompt)
+    const prompt = buildCoverLetterPrompt(
+      body.position,
+      body.company,
+      body.jobDescription ?? '',
+      body.experienceSummary ?? '',
+      body.hiringManagerName,
+      body.cityState,
+      body.jobSource?.slice(0, 200)
+    )
+    const letter = await generateLetter(prompt, body.position, body.company)
 
-    return new Response(stream, {
+    // Same content type as before: the page reads the body as text and parses the JSON
+    return new Response(JSON.stringify(letter), {
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
-        'Transfer-Encoding': 'chunked',
         'X-Content-Type-Options': 'nosniff',
       },
     })
