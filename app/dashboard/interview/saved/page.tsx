@@ -20,7 +20,7 @@ import type { SavedInterviewPrep } from '@/types'
 type SortOption = 'newest' | 'oldest' | 'az' | 'za'
 
 export default function SavedInterviewPrepsPage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { user, loading: authLoading } = useAuth()
   const router = useRouter()
 
@@ -97,9 +97,9 @@ export default function SavedInterviewPrepsPage() {
     }
   }
 
-  function formatDate(locale: 'en' | 'ko', iso: string) {
+  function formatDate(iso: string) {
     try {
-      return new Date(iso).toLocaleDateString(locale === 'ko' ? 'ko-KR' : 'en-US', {
+      return new Date(iso).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -226,7 +226,7 @@ export default function SavedInterviewPrepsPage() {
                         {prep.company || t("Unknown Company")}
                       </h3>
                       <span className="flex-shrink-0 text-xs text-[#5A5F5C] mt-0.5">
-                        {formatDate(locale, prep.createdAt)}
+                        {formatDate(prep.createdAt)}
                       </span>
                     </div>
                     <p className="text-[#1F5C4A] text-sm font-medium line-clamp-1">{prep.position}</p>

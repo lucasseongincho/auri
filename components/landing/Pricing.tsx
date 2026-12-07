@@ -6,7 +6,7 @@ import type { PricingCopy } from './copy'
 
 type Billing = 'monthly' | 'annual'
 
-// TODO(입력 필요): one line on refunds / cancellation plus a link to the policy.
+// TODO(needs input): one line on refunds / cancellation plus a link to the policy.
 // Rendered only when filled in. Do not invent terms here.
 const REFUND_NOTE: { text: string; href: string } | null = null
 

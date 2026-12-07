@@ -106,7 +106,7 @@ interface LetterShellProps {
 }
 
 function LetterShell({ company, name, email, phone, location, children, signerName, onSignerNameChange }: LetterShellProps) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const today = new Date().toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
@@ -216,8 +216,8 @@ function LetterDocEditable({
 
 const SPRING = { type: 'spring' as const, stiffness: 300, damping: 30 }
 
-function formatDate(locale: 'en' | 'ko', val: unknown) {
-  return formatResumeDate(val, 'Saved', locale)
+function formatDate(val: unknown) {
+  return formatResumeDate(val, 'Saved')
 }
 
 function toMs(val: unknown): number {
@@ -239,7 +239,7 @@ function WordBadge({ count }: { count: number }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function CoverLetterDetailPage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
@@ -470,7 +470,7 @@ export default function CoverLetterDetailPage() {
                       {l.company}
                     </p>
                     <p className="text-[10px] text-[#5A5F5C] truncate mt-0.5">{l.position}</p>
-                    <p className="text-[10px] text-[#5A5F5C] mt-0.5">{formatDate(locale, l.updatedAt)}</p>
+                    <p className="text-[10px] text-[#5A5F5C] mt-0.5">{formatDate(l.updatedAt)}</p>
                   </button>
                 )
               })}
@@ -652,7 +652,7 @@ export default function CoverLetterDetailPage() {
               </div>
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" />
-                {formatDate(locale, letter.updatedAt)}
+                {formatDate(letter.updatedAt)}
               </div>
               {isEditMode && (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold
@@ -798,7 +798,7 @@ export default function CoverLetterDetailPage() {
                           {l.company}
                         </p>
                         <p className="text-[10px] text-[#5A5F5C] truncate mt-0.5">{l.position}</p>
-                        <p className="text-[10px] text-[#5A5F5C] mt-0.5">{formatDate(locale, l.updatedAt)}</p>
+                        <p className="text-[10px] text-[#5A5F5C] mt-0.5">{formatDate(l.updatedAt)}</p>
                       </button>
                     </li>
                   )

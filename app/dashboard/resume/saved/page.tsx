@@ -28,8 +28,8 @@ function toMs(val: unknown): number {
   return toDate(val)?.getTime() ?? 0
 }
 
-function formatDate(locale: 'en' | 'ko', val: unknown) {
-  return formatResumeDate(val, '', locale)
+function formatDate(val: unknown) {
+  return formatResumeDate(val, '')
 }
 
 function ATSBadge({ score }: { score?: number }) {
@@ -47,7 +47,7 @@ function ATSBadge({ score }: { score?: number }) {
 }
 
 export default function SavedResumesPage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { user, loading: authLoading } = useAuth()
 
   const [resumes, setResumes] = useState<SavedResume[]>([])
@@ -378,7 +378,7 @@ export default function SavedResumesPage() {
                     </div>
                     <div className="flex items-center gap-1.5 text-xs text-[#5A5F5C]">
                       <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span>{t("Updated {v0}", { v0: formatDate(locale, resume.updatedAt) })}</span>
+                      <span>{t("Updated {v0}", { v0: formatDate(resume.updatedAt) })}</span>
                     </div>
                   </div>
 

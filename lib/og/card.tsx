@@ -3,7 +3,7 @@ import path from 'node:path'
 import { ImageResponse } from 'next/og'
 import type { Lang } from '@/components/landing/copy'
 
-// Shared Open Graph / Twitter card for / and /ko.
+// Shared Open Graph / Twitter card for /.
 // Brand mark, wordmark and slogan, centered so platforms that crop the
 // image (square or 2:1 thumbnails) still show all of it.
 // Rendered at build time (no request data), so reading fonts from disk is fine.
@@ -38,7 +38,6 @@ const SLOGAN = ['Not a score.', 'A system.'] as const
 
 const DESCRIPTOR: Record<Lang, { line: string; url: string }> = {
   en: { line: 'Resume, cover letter and interview prep, tailored to each job post.', url: 'auri-resume.com' },
-  ko: { line: '해외 취업, 공고 하나로 이력서부터 면접까지.', url: 'auri-resume.com/ko' },
 }
 
 function LogoMark({ size }: { size: number }) {

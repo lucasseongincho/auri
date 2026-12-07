@@ -22,7 +22,7 @@ async function getToken(): Promise<string | null> {
 }
 
 export default function SettingsPage() {
-  const { t, locale, setLocale } = useLocale()
+  const { t } = useLocale()
   const { user, isAuthenticated } = useAuth()
   const { handleSignOut } = useSignOut()
   const [billingLoading, setBillingLoading] = useState(false)
@@ -145,32 +145,6 @@ export default function SettingsPage() {
               {t("View Plans")}
             </Link>
           )}
-        </div>
-      </motion.div>
-      {/* Language card */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.2 }}
-        className="rounded-[10px] border border-lp-rule bg-[#FFFFFF] p-6 space-y-4">
-        <div>
-          <h2 className="font-heading font-semibold text-lp-ink">{t("Language")}</h2>
-          <p className="text-xs text-[#5A5F5C] mt-1">
-            {t("Changes the language of menus and buttons. Resumes, cover letters and interview prep are still written in English.")}
-          </p>
-        </div>
-        <div role="group" aria-label={t("Language")} className="inline-grid grid-cols-2 gap-1 rounded-md bg-lp-sunk p-1">
-          {([['en', 'English'], ['ko', '한국어']] as const).map(([code, name]) => (
-            <button
-              key={code}
-              type="button"
-              lang={code}
-              aria-pressed={locale === code}
-              onClick={() => setLocale(code)}
-              className={`min-h-[44px] rounded-[4px] px-5 text-sm ${
-                locale === code ? 'bg-white font-medium text-lp-ink' : 'text-[#3C403E] hover:text-lp-ink'
-              }`}
-            >
-              {name}
-            </button>
-          ))}
         </div>
       </motion.div>
     </div>

@@ -80,7 +80,7 @@ function convertResumeToPlainText(data: ResumeData): string {
 }
 
 export default function ATSPage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { user } = useAuth()
   const { profile, setATSScore, atsScore, currentResume, setResume, pushToHistory } = useCareerStore()
   const router = useRouter()
@@ -504,7 +504,7 @@ export default function ATSPage() {
                             {resume.targetPosition}{resume.targetCompany ? ` · ${resume.targetCompany}` : ''}
                           </p>
                           <p className="text-[10px] text-[#5A5F5C] mt-1">
-                            {formatResumeDate(resume.updatedAt, 'Updated', locale)}
+                            {formatResumeDate(resume.updatedAt, 'Updated')}
                           </p>
                         </button>
                       )

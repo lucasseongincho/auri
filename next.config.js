@@ -15,6 +15,11 @@ const nextConfig = {
   // ANTHROPIC_API_KEY has no NEXT_PUBLIC_ prefix so Next.js never exposes it
   // to the client bundle. No extra config needed — server-only by convention.
 
+  // The Korean landing page was removed; send old /ko links to the English home.
+  async redirects() {
+    return [{ source: '/ko', destination: '/', permanent: true }]
+  },
+
   async headers() {
     return [
       {

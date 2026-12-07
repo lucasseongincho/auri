@@ -97,7 +97,7 @@ function scoreAnswer(question: string, framework: string, userAnswer: string): {
 // ── Sub-components ───────────────────────────────────────────────────────────
 
 function ProgressBar({ value, total }: { value: number; total: number }) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const pct = total === 0 ? 0 : Math.round((value / total) * 100)
   return (
     <div className="flex items-center gap-3">
@@ -117,7 +117,7 @@ function ProgressBar({ value, total }: { value: number; total: number }) {
 }
 
 function ScoreMeter({ score }: { score: number }) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const color =
     score >= 80 ? '#1F7A4D' : score >= 60 ? '#8A5A00' : score >= 40 ? '#1F5C4A' : '#B42318'
   return (
@@ -152,7 +152,7 @@ function ScoreMeter({ score }: { score: number }) {
 // ── Main Page ────────────────────────────────────────────────────────────────
 
 export default function StudyViewPage() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { user, loading: authLoading } = useAuth()
   const params = useParams()
   const router = useRouter()
@@ -308,9 +308,9 @@ export default function StudyViewPage() {
     }
   }
 
-  function formatDate(locale: 'en' | 'ko', iso: string) {
+  function formatDate(iso: string) {
     try {
-      return new Date(iso).toLocaleDateString(locale === 'ko' ? 'ko-KR' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+      return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
     } catch { return iso }
   }
 
@@ -634,7 +634,7 @@ export default function StudyViewPage() {
             <div>
               <h1 className="text-xl font-bold text-[#1B1D1C] leading-tight">{prep.company}</h1>
               <p className="text-[#1F5C4A] text-sm font-medium">{prep.position}</p>
-              <p className="text-[#5A5F5C] text-xs mt-0.5">{formatDate(locale, prep.createdAt)}</p>
+              <p className="text-[#5A5F5C] text-xs mt-0.5">{formatDate(prep.createdAt)}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -740,7 +740,7 @@ export default function StudyViewPage() {
             {t("Interview Prep — {v0} @ {v1}", { v0: prep.position, v1: prep.company })}
           </h1>
           <p style={{ fontSize: '11px', color: '#666', marginBottom: '20px' }}>
-            {t("{v0} · {v1} questions", { v0: formatDate(locale, prep.createdAt), v1: questions.length })}
+            {t("{v0} · {v1} questions", { v0: formatDate(prep.createdAt), v1: questions.length })}
           </p>
           {questions.map((q, i) => (
             <div key={i} style={{ marginBottom: '20px', pageBreakInside: 'avoid' }}>
