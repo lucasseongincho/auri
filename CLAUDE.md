@@ -5,7 +5,7 @@
 ## Project
 - **Product:** AURI — ATS-optimized career toolkit
 - **Stack:** Next.js 14 App Router, TypeScript, Tailwind CSS, Firebase Auth + Firestore,
-  Anthropic Claude API (claude-sonnet-4-5), Zustand, Upstash Redis, Stripe, Vercel
+  Anthropic Claude API (claude-sonnet-4-6), Zustand, Upstash Redis, Stripe, Vercel
 - **URL:** https://www.auri-resume.com
 - **GitHub:** https://github.com/lucasseongincho/auri
 
@@ -14,7 +14,7 @@ IMPORTANT: Never use `any` TypeScript types
 IMPORTANT: Never put ANTHROPIC_API_KEY in client-side code or NEXT_PUBLIC_ variables
 IMPORTANT: Never call Claude API directly from client — always use /api/claude/* routes
 IMPORTANT: Never use contentEditable for resume editing — use the structured form editor
-IMPORTANT: Always use claude-sonnet-4-5 — never change the model
+IMPORTANT: Always use claude-sonnet-4-6 — never change the model
 IMPORTANT: Never push broken builds — run npm run build before every commit
 
 ## Core Conventions

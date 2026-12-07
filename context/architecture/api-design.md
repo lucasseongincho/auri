@@ -21,7 +21,7 @@ POST /api/claude/[feature]
 { success: boolean, data: object, usage: { input_tokens, output_tokens } }
 
 ## Model
-IMPORTANT: Always use claude-sonnet-4-5. Never change without updating this file.
+IMPORTANT: Always use claude-sonnet-4-6. Never change without updating this file.
 
 ## Streaming
 - Long-form generation uses streamClaude()

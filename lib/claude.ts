@@ -13,8 +13,9 @@ const client = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 })
 
-// The model is pinned per CLAUDE.md §7 — never change without updating spec
-export const CLAUDE_MODEL = 'claude-sonnet-4-5'
+// The model is pinned per CLAUDE.md — never change without updating spec.
+// claude-sonnet-4-5 was retired on 2026-11-30; moved to claude-sonnet-4-6.
+export const CLAUDE_MODEL = 'claude-sonnet-4-6'
 
 // Standard max tokens for full resume generation
 export const MAX_TOKENS_RESUME = 4096
