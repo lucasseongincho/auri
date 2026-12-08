@@ -2,7 +2,7 @@
 
 ## Feature 8 — Cover Letter Generator
 - Pulls experience from Career Profile automatically
-- Generates a 280–300 word letter (paragraphs only) in the AURI template below
+- Generates a 320–340 word letter (paragraphs only) in the AURI template below
 - Word count is enforced in code, not just the prompt: lib/coverLetter.ts →
   generateLetter() counts the words and sends out-of-range letters back for up
   to 3 revisions with the exact number of words to add or cut

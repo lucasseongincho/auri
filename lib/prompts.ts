@@ -601,7 +601,7 @@ Be specific and immediately executable. Include real URLs. No vague advice.`
  * Why address practical requirements: Most candidates skip shift/on-call
  * requirements. Addressing them directly signals genuine interest.
  *
- * Why 280-300 words: Long enough for a complete narrative, short enough
+ * Why 320-340 words: Long enough for a complete narrative, short enough
  * for a hiring manager to read in under 60 seconds.
  */
 export function buildCoverLetterPrompt(
@@ -621,21 +621,21 @@ ${hiringManagerName ? `It is addressed to ${hiringManagerName}.` : ''}
 ${source ? `Where the applicant found the role / who referred them: ${source}` : 'The applicant did not say where they found the role. Do not invent a source, job board, or referral.'}
 
 WORD COUNT REQUIREMENT — THIS IS MANDATORY:
-The paragraphs together MUST total between 280 and 300 words — aim for about 290. Letters written for this prompt tend to come out 10-20 words short, so write each paragraph to the top of its range below. Do NOT go under 280 or over 300 words.
+The paragraphs together MUST total between 320 and 340 words — aim for about 330. Letters written for this prompt tend to come out 10-20 words short, so write each paragraph to the top of its range below. Do NOT go under 320 or over 340 words.
 
 STRUCTURE — follow this template exactly. Write 3 or 4 paragraphs: one opening, one or two body paragraphs, one closing. Do NOT write the header, date, salutation, or sign-off — those are added separately.
 
-1. Opening paragraph — hook & purpose (about 70 words):
+1. Opening paragraph — hook & purpose (about 80 words):
 - Name the exact role ("${position}") within the first two sentences.
 ${source ? `- Say where the applicant found the role or who referred them (${source}). If it is a person, name them.` : '- Do not mention where the role was found.'}
 - Briefly state why this role and ${company} appeal to the applicant. Be specific — point to the team, the product, the kind of work, or something concrete from the job description. Do not paste or paraphrase the company's mission statement, and no flattery.
 - Open with a strong, direct first sentence. Avoid stock openers like "I am writing to express my interest" or "I am excited to apply".
 
-2. Body — fit & proof (1 or 2 paragraphs, about 175 words together):
+2. Body — fit & proof (1 or 2 paragraphs, about 200 words together):
 - Connect the applicant's key skills and experience directly to the requirements in the job description. Do not simply restate the resume — explain why each piece of experience matters for THIS role.
 - Use concrete examples and metrics to show the impact of the work (numbers, scale, outcomes, named tools).
 
-3. Closing paragraph (about 55 words):
+3. Closing paragraph (about 60 words):
 - Reiterate interest in the role and say briefly how the applicant can contribute.
 - Thank the reader for their time.
 - Invite an interview or next step, confidently and specifically.
@@ -678,13 +678,13 @@ Return ONLY valid JSON with exactly these fields:
 // ── Cover letter length enforcement ──────────────────────────────────────────
 // The model can't count its own words reliably (it lands within about ±20 of
 // the target), so the route counts in code and, when a letter falls outside
-// 280-300 words, asks for a revision with the exact number of words to add or
+// 320-340 words, asks for a revision with the exact number of words to add or
 // cut. Counting matches the page's word-count bar (whitespace-separated words
 // across all paragraphs).
 
-export const COVER_LETTER_MIN_WORDS = 280
-export const COVER_LETTER_MAX_WORDS = 300
-const COVER_LETTER_TARGET_WORDS = 290
+export const COVER_LETTER_MIN_WORDS = 320
+export const COVER_LETTER_MAX_WORDS = 340
+const COVER_LETTER_TARGET_WORDS = 330
 
 export function countLetterWords(paragraphs: string[]): number {
   const text = paragraphs.join(' ').trim()
@@ -723,7 +723,7 @@ Output ONLY this JSON object, with no drafts, word counts, or commentary:
 /**
  * Rewrites a single paragraph in a cover letter.
  * Receives the full letter context so the rewrite stays coherent
- * and the total word count stays within the 280-300 window.
+ * and the total word count stays within the 320-340 window.
  */
 export function buildCoverLetterAssistPrompt(
   selectedParagraph: string,
@@ -734,7 +734,7 @@ export function buildCoverLetterAssistPrompt(
   const currentTotal = allParagraphs.join(' ').trim().split(/\s+/).length
   return `You are rewriting one paragraph of a cover letter for ${position} at ${company}.
 
-Full letter context (${currentTotal} words total — target is 280-300 words for the whole body):
+Full letter context (${currentTotal} words total — target is ${COVER_LETTER_MIN_WORDS}-${COVER_LETTER_MAX_WORDS} words for the whole body):
 ${allParagraphs.map((p, i) => `[Paragraph ${i + 1}]: ${p}`).join('\n\n')}
 
 Rewrite ONLY this paragraph to be more impactful, specific, and compelling:
@@ -744,7 +744,7 @@ Rules:
 - Keep the same role in the letter's structure: opening (role, where it was found, why it appeals), body (fit and proof with concrete examples), or closing (renewed interest, thanks, invitation to interview)
 - Make it more concrete — add a specific result, metric, or insight if possible
 - Do not add a salutation or sign-off
-- Adjust length slightly if needed to keep the full letter near 280-300 words
+- Adjust length slightly if needed to keep the full letter near ${COVER_LETTER_MIN_WORDS}-${COVER_LETTER_MAX_WORDS} words
 - Return ONLY the rewritten paragraph text — no JSON, no labels, no explanation`
 }
 

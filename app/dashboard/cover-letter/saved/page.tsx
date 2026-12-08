@@ -10,6 +10,7 @@ import { IconCoverLetter, IconLoading, IconTargetJob } from '@/components/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { getSavedCoverLetters, deleteCoverLetter, getGuestCoverLetters, deleteGuestCoverLetter } from '@/lib/firestore'
 import { toDate, formatResumeDate } from '@/lib/utils'
+import { COVER_LETTER_MIN_WORDS, COVER_LETTER_MAX_WORDS } from '@/lib/prompts'
 import type { SavedCoverLetter } from '@/types'
 
 const SPRING = { type: 'spring' as const, stiffness: 300, damping: 30 }
@@ -25,8 +26,8 @@ function formatDate(val: unknown) {
 
 function WordBadge({ count }: { count: number }) {
   const color =
-    count > 300 ? 'text-[#B42318] bg-[#B42318]/10 border-[#B42318]/20'
-    : count >= 280 ? 'text-[#1F7A4D] bg-[#1F7A4D]/10 border-[#1F7A4D]/20'
+    count > COVER_LETTER_MAX_WORDS ? 'text-[#B42318] bg-[#B42318]/10 border-[#B42318]/20'
+    : count >= COVER_LETTER_MIN_WORDS ? 'text-[#1F7A4D] bg-[#1F7A4D]/10 border-[#1F7A4D]/20'
     : 'text-[#1F5C4A] bg-[#1F5C4A]/10 border-[#1F5C4A]/20'
   return (
     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${color}`}>

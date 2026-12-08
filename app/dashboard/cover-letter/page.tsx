@@ -19,7 +19,7 @@ import { IconAiMark, IconCoverLetter, IconLoading, IconMyCoverLetters } from '@/
 import { useCareerStore } from '@/store/careerStore'
 import { useAuth } from '@/hooks/useAuth'
 import { useAIStream } from '@/hooks/useAIStream'
-import { buildExperienceSummary } from '@/lib/prompts'
+import { buildExperienceSummary, COVER_LETTER_MIN_WORDS, COVER_LETTER_MAX_WORDS } from '@/lib/prompts'
 import { saveCoverLetter, getSavedCoverLetter, saveGuestCoverLetter } from '@/lib/firestore'
 import LocationAutocomplete from '@/components/ui/LocationAutocomplete'
 import CompanyAutocomplete from '@/components/ui/CompanyAutocomplete'
@@ -41,15 +41,15 @@ const PAGE_PADDING_TOP = 45    // 12mm
 const PAGE_PADDING_SIDE = 76   // 20mm
 const PAGE_PADDING_BOTTOM = 38 // 10mm
 
-const MIN_WORDS = 280
-const MAX_WORDS = 300
-const WARN_WORDS = 270
+const MIN_WORDS = COVER_LETTER_MIN_WORDS
+const MAX_WORDS = COVER_LETTER_MAX_WORDS
+const WARN_WORDS = MIN_WORDS - 10
 
 const LOADING_MESSAGES = [
   'Analyzing the job description…',
   'Crafting your opening hook…',
   'Connecting your experience to their needs…',
-  'Polishing to 280–300 words…',
+  `Polishing to ${COVER_LETTER_MIN_WORDS}–${COVER_LETTER_MAX_WORDS} words…`,
   'Finalizing the letter…',
 ]
 
@@ -70,12 +70,12 @@ function WordCountBar({ wordCount }: { wordCount: number }) {
 
   const label =
     wordCount > MAX_WORDS
-      ? t('{v0} words over limit — trim to 280-300', { v0: wordCount - MAX_WORDS })
+      ? t('{v0} words over limit — trim to {v1}-{v2}', { v0: wordCount - MAX_WORDS, v1: MIN_WORDS, v2: MAX_WORDS })
       : wordCount >= MIN_WORDS
       ? t('{v0} words remaining', { v0: MAX_WORDS - wordCount })
       : wordCount >= WARN_WORDS
       ? t('{v0} more words to reach minimum', { v0: MIN_WORDS - wordCount })
-      : t('Too short — aim for 280-300 words')
+      : t('Too short — aim for {v0}-{v1} words', { v0: MIN_WORDS, v1: MAX_WORDS })
 
   return (
     <div className="space-y-1.5">
@@ -635,7 +635,7 @@ function CoverLetterContent() {
           <div>
             <h1 className="font-heading text-xl font-bold text-lp-ink leading-tight">{t("Cover Letter Generator")}</h1>
             <p className="text-xs text-[#5A5F5C] hidden sm:block">
-              {t("280–300 words · Opens with a powerful hook · Never \"I am applying for…\"")}
+              {t("{v0}–{v1} words · Names the role and why it fits · Ends with a clear next step", { v0: MIN_WORDS, v1: MAX_WORDS })}
             </p>
           </div>
         </div>

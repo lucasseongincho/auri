@@ -18,6 +18,7 @@ import {
 } from '@/lib/firestore'
 import { toDate, formatResumeDate } from '@/lib/utils'
 import { LetterHeader, senderFromProfile, LETTER_PAGE_STYLE, LETTER_BLOCK_GAP, type LetterSender } from '@/components/cover-letter/LetterParts'
+import { COVER_LETTER_MIN_WORDS, COVER_LETTER_MAX_WORDS } from '@/lib/prompts'
 import type { SavedCoverLetter, CoverLetterRecipient } from '@/types'
 
 const LETTER_W = 816
@@ -197,8 +198,8 @@ function toMs(val: unknown): number {
 
 function WordBadge({ count }: { count: number }) {
   const color =
-    count > 300 ? 'text-[#B42318] bg-[#B42318]/10 border-[#B42318]/20'
-    : count >= 280 ? 'text-[#1F7A4D] bg-[#1F7A4D]/10 border-[#1F7A4D]/20'
+    count > COVER_LETTER_MAX_WORDS ? 'text-[#B42318] bg-[#B42318]/10 border-[#B42318]/20'
+    : count >= COVER_LETTER_MIN_WORDS ? 'text-[#1F7A4D] bg-[#1F7A4D]/10 border-[#1F7A4D]/20'
     : 'text-[#8A5A00] bg-[#8A5A00]/10 border-[#8A5A00]/20'
   return (
     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${color}`}>

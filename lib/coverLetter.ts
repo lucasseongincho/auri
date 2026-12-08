@@ -10,7 +10,7 @@ import {
 } from '@/lib/prompts'
 import type { CoverLetter } from '@/types'
 
-// ── Generate mode: write the letter, then hold it to 280-300 words ──────────
+// ── Generate mode: write the letter, then hold it to 320-340 words ──────────
 // The model lands within about ±20 words of the target, so the word count is
 // checked in code and out-of-range letters get up to three revision passes with
 // the exact number of words to add or cut. The page only shows a loading state
